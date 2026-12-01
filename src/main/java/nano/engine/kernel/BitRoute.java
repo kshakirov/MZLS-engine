@@ -162,7 +162,7 @@ public class BitRoute {
 		    //write to bytearray the hash
 		    //by segment offset
 		    segmentEnd = i;
-		    var hash = hash16(url,segmentStart, segmentEnd);
+		    var hash = hash32(url,segmentStart, segmentEnd);
 		    var mask_offset = nextFreeOffset +   segmentCount * 5 + recordHeaderEnd ;
 		    var mask =(byte) 0xFFFF;
 		    var hash_offset = mask_offset + 1;
@@ -249,7 +249,7 @@ public class BitRoute {
 	    }
 	};
 	if(state == State.FillingSegment){
-	    var hash = hash16(url,segmentStart, url.length); 
+	    var hash = hash32(url,segmentStart, url.length);
 	    var mask_offset =  nextFreeOffset + segmentCount * 5 + recordHeaderEnd ;
 	    var mask =(byte) 0xFFFF;
 	    var hash_offset = mask_offset + 1;
@@ -283,7 +283,7 @@ public class BitRoute {
 	
 	
     }
-    private int hash16(byte[] data, int start, int end) {
+    private int hash32(byte[] data, int start, int end) {
 	int hash = 0x811C9DC5;
 
 	for (int i = start; i < end; i++) {
@@ -291,7 +291,7 @@ public class BitRoute {
 	    hash *= 0x01000193;
 	}
 
-	return hash & 0xFFFF;
+	return hash;
     }
 
     private void writeIntToByteArray(int word, int offset, byte[] tape){

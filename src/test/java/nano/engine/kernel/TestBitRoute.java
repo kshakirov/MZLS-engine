@@ -33,8 +33,8 @@ public class TestBitRoute {
 	assert(tape[12]==-1);
 	//System.out.printf(" record size = %d, %d\n", tape[1], tape[0]);
 	assert(32 == (int)(tape[1]));
-	assert(24306 ==readIntFromByteArray(tape, 13));
-	assert(10919 ==readIntFromByteArray(tape, 28));
+	assert(1618501362 ==readIntFromByteArray(tape, 13));
+	assert(1747856039 ==readIntFromByteArray(tape, 28));
 	//	assert(bitRouter.getNextFreeOffset() == 32);
 
 	assert(32 == (int)(tape[33]));
