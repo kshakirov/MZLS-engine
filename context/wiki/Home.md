@@ -1,46 +1,147 @@
-# MZLS-engine Wiki
+# MZLS Engine
+
+**Experimental HTTP Engine & Computational Research Platform**<br>
+**Экспериментальный HTTP-движок и исследовательская платформа**
 
 [English](#english) · [Русский](#русский)
 
+---
+
 ## English
 
-MZLS-engine is an experimental Java HTTP engine built to study byte-oriented
-parsing, explicit state machines, compact binary representations, and
-measurable server behaviour.
+### About the project
 
-The project favours explicit offsets, primitive values, and formally described
-transitions over hidden allocation and framework machinery. Implemented facts,
-accepted decisions, and open research questions are documented separately.
+MZLS Engine is an experimental HTTP engine implemented in Java. It explores
+the construction of network software from explicit computational models,
+byte-oriented state machines, compact data representations, and controlled
+resource consumption.
 
-### Start here
+The project combines practical software engineering with research into the
+relationship between mathematical models, algorithms, programming languages,
+and their execution on real hardware. Its objective is not merely to build
+another HTTP server, but to understand how such systems can be assembled from
+simple, predictable, measurable, and verifiable computational primitives.
 
-- [Architecture](Architecture) — what exists in the current code.
-- [Engineering Decisions](Engineering-Decisions) — the ADR registry and the
-  history of accepted or proposed decisions.
+### Engineering principles
+
+- Explicit computational models and state transitions.
+- Streaming, byte-oriented data processing.
+- Compact binary representations and half-open ranges.
+- Minimal allocation on critical execution paths.
+- Formal modelling and verification where applicable.
+- Experimental validation through profiling and benchmarking.
+- Simplicity before optimisation.
+
+### Architecture and research areas
+
+| Area | Description |
+|---|---|
+| HTTP Engine | Unix-domain socket server, request dispatch, and execution lifecycle |
+| HTTP Parsing Automata | Streaming processing of request lines, headers, fixed-length bodies, and chunked bodies |
+| BitRoute | Experimental binary route tape with hash-and-mask candidate filtering; exact byte comparison is under development |
+| Buffer and Memory Layout | Explicit offsets, arenas, compact records, and allocation control |
+| Formal Modelling | State-transition models and model checking with nuXmv |
+| Performance Engineering | Reproducible load tests, baselines, JFR profiling, and runtime analysis |
+| Java Runtime Research | JVM execution, memory behaviour, virtual threads, and concurrency mechanisms |
+
+The current HTTP pipeline and the experimental router are documented
+separately. BitRoute is not yet integrated into the server pipeline.
+
+### Research philosophy
+
+Mathematical models should not remain isolated abstractions. They should guide
+the construction of executable systems whose behaviour can be observed,
+measured, and verified.
+
+Every unnecessary abstraction introduces complexity. Every optimisation
+requires experimental justification.
+
+**Simplicity is a design principle. Performance is an experimental result.**
+
+### Documentation
+
+- [Architecture](Architecture) — implemented components and their boundaries.
+- [Engineering Decisions](Engineering-Decisions) — accepted and proposed ADRs.
 - [Performance](Performance) — reproducible benchmarks and profiling.
-- [Research](Research) — unresolved questions, formal models, and experiments.
-- [Development](Development) — entry points for building, running, and testing.
+- [Research](Research) — open questions, formal models, and experiments.
+- [Development](Development) — building, running, and research stands.
 
-Current focus: the experimental [Binary Router](Architecture-Binary-Router).
+### Project status
+
+MZLS Engine is under active experimental development. Its architecture evolves
+through implementation, formal analysis, and controlled experiments.
+Implemented facts, accepted decisions, and open research questions are
+documented separately.
+
+---
 
 ## Русский
 
-MZLS-engine — экспериментальный HTTP-движок на Java для исследования
-побайтового разбора, явных автоматов, плотных бинарных представлений и
-измеримого поведения сервера.
+### О проекте
 
-Проект предпочитает явные смещения, примитивные значения и формально описанные
-переходы скрытым аллокациям и механике фреймворков. Реализованные факты,
-принятые решения и открытые исследовательские вопросы документируются
-раздельно.
+MZLS Engine — экспериментальный HTTP-движок на Java. Проект исследует
+построение сетевых систем на основе явных вычислительных моделей, побайтовых
+машин состояний, компактных представлений данных и контролируемого потребления
+ресурсов.
 
-### С чего начать
+Проект объединяет практическую программную инженерию с исследованием связи
+между математическими моделями, алгоритмами, языками программирования и их
+исполнением на реальном оборудовании. Его цель — не просто создать очередной
+HTTP-сервер, а понять, как строить такие системы из простых, предсказуемых,
+измеримых и верифицируемых вычислительных примитивов.
 
-- [Architecture](Architecture) — что существует в текущем коде.
-- [Engineering Decisions](Engineering-Decisions) — реестр ADR и история
-  принятых или предложенных решений.
+### Инженерные принципы
+
+- Явные вычислительные модели и переходы состояний.
+- Потоковая побайтовая обработка данных.
+- Компактные бинарные представления и полуоткрытые интервалы.
+- Минимизация аллокаций на критических путях исполнения.
+- Формальное моделирование и верификация там, где они применимы.
+- Экспериментальная проверка посредством профилирования и нагрузочного тестирования.
+- Простота прежде оптимизации.
+
+### Архитектура и направления исследований
+
+| Направление | Назначение |
+|---|---|
+| HTTP Engine | Сервер на Unix domain socket, диспетчеризация запросов и жизненный цикл исполнения |
+| HTTP Parsing Automata | Потоковая обработка стартовой строки, заголовков, fixed-length и chunked тела запроса |
+| BitRoute | Экспериментальная бинарная лента маршрутов с фильтрацией кандидатов по хэшам и маскам; точное побайтовое сравнение находится в разработке |
+| Buffer and Memory Layout | Явные смещения, арены, компактные записи и контроль аллокаций |
+| Formal Modelling | Модели переходов состояний и model checking средствами nuXmv |
+| Performance Engineering | Воспроизводимые нагрузочные тесты, baseline, JFR-профилирование и анализ поведения системы |
+| Java Runtime Research | Исполнение JVM, поведение памяти, виртуальные потоки и механизмы конкурентности |
+
+Текущий HTTP-конвейер и экспериментальный маршрутизатор документируются
+раздельно. BitRoute пока не встроен в серверный конвейер.
+
+### Философия исследования
+
+Математические модели не должны оставаться изолированными абстракциями. Они
+должны служить основой построения исполняемых систем, поведение которых можно
+наблюдать, измерять и верифицировать.
+
+Каждая избыточная абстракция увеличивает сложность. Каждая оптимизация требует
+экспериментального обоснования.
+
+**Простота — принцип проектирования. Производительность — результат эксперимента.**
+
+### Документация
+
+- [Architecture](Architecture) — реализованные компоненты и их границы.
+- [Engineering Decisions](Engineering-Decisions) — принятые и предложенные ADR.
 - [Performance](Performance) — воспроизводимые замеры и профилирование.
 - [Research](Research) — открытые вопросы, формальные модели и эксперименты.
 - [Development](Development) — сборка, запуск и исследовательские стенды.
 
-Текущий фокус: экспериментальный [Binary Router](Architecture-Binary-Router).
+### Состояние проекта
+
+MZLS Engine находится в стадии активной экспериментальной разработки.
+Архитектура развивается посредством реализации, формального анализа и
+контролируемых экспериментов. Реализованные факты, принятые решения и открытые
+исследовательские вопросы документируются раздельно.
+
+---
+
+**MZLS Engine — From Computational Models to Executable Systems.**<br>
+**MZLS Engine — От вычислительных моделей к исполняемым системам.**
