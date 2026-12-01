@@ -14,7 +14,9 @@ public class BitRoute {
 	FillingParameter,
 	ParameterEnd,
 	Error
+	
     }
+    private final int HAS_PARAMETER=1;
 
     public BitRoute (boolean encode,byte[][][] compiledSymbols){
 	this.state = State.SegmentStart;
@@ -217,6 +219,7 @@ public class BitRoute {
 		    var mask =(byte) 0x0;
 		    //System.out.printf("Parameter: sc = %d, mask_offset=%d\n", segmentCount,mask_offset);
 		    tape[mask_offset] = mask;
+		    tape[nextFreeOffset + 3]=HAS_PARAMETER;
 		    state = State.ParameterEnd;
 		}else{
 
@@ -300,10 +303,9 @@ public class BitRoute {
 	}
     }
 
-    private int readRecordSize(byte left, byte right){
-	//System.out.printf("l is %d, r is %d\n", left,right);
-	int rs = right << 8;
-	rs |= left;
+    private static int readRecordSize(byte left, byte right){
+	int rs = (byte) left >> 8;
+	rs |= right;
 	return rs;
     }
 
@@ -369,6 +371,52 @@ public class BitRoute {
 	    symbolsByteArray.add(temp);
 	}
 	this.symbols.add(symbolsByteArray);
+    }
+    public static boolean isRecordParametrized(byte[] tape, int recordIndex){
+	boolean moreRecords= true;
+	int nextRecordOffset = 0;
+	int index =0;
+	while (nextRecordOffset < tape.length  && moreRecords) {
+
+	    int recordSize = readRecordSize(tape[nextRecordOffset],tape[nextRecordOffset + 1] );
+	    if(recordIndex == index){
+
+		return tape[nextRecordOffset + 3] ==  1;
+	    }
+	    nextRecordOffset += recordSize;
+	    index += 1;
+	}
+	return false;
+    }
+    public static long categorizeRecordsByParameter(byte[] tape, int[] recordIndices){
+	//checking for 32
+	long decider = 0L;
+	for (int index : recordIndices){
+	    if(isRecordParametrized(tape, index)){
+		var candidate = 1L << index;
+		decider |= candidate;
+
+	    }else{
+		var candidate = (1L << index) << 32;
+		decider |= candidate;
+	    }
+	    
+	}
+	return decider;
+    }
+
+    
+
+    public static int getHandler(byte[] tape, int[] alternatives){
+	var candidates =  categorizeRecordsByParameter(tape, alternatives);
+	long staticCandidates = candidates >>> 32;
+	long parameterCandidates = candidates & 0xFFFFFFFFL;
+	long result = staticCandidates != 0
+	    ? staticCandidates
+	    : parameterCandidates;
+	
+	
+	return 0;
     }
     
 }
