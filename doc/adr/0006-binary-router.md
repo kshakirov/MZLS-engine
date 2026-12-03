@@ -22,6 +22,10 @@ linear allocation. `nextFreeOffset` identifies the first unused byte. Each
 record contains a 12-byte header followed by five bytes per segment: one mask
 byte and four bytes of hash storage.
 
+All multi-byte fields in the current tape format are encoded big-endian. This
+matches the existing byte writers and readers. The tape is an internal runtime
+representation and is not currently a persistent or interchange format.
+
 Header byte 3 is a flags field. Bit 0 (`HAS_PARAMETER`) is set when the route
 contains at least one parameter segment. The remaining flag bits are reserved.
 
@@ -115,6 +119,11 @@ FNV-1a пригоден как быстрый фильтр, но не доказ
 ленту `byte[]` посредством линейного выделения памяти. `nextFreeOffset`
 указывает на первый свободный байт. Каждая запись содержит 12-байтовый заголовок
 и пять байтов на сегмент: один байт маски и четыре байта поля хэша.
+
+Все многобайтовые поля текущего формата ленты записываются в порядке
+big-endian. Это соответствует существующим процедурам записи и чтения байтов.
+Лента является внутренним представлением времени исполнения и пока не служит
+форматом хранения или обмена.
 
 Байт 3 заголовка является полем флагов. Бит 0 (`HAS_PARAMETER`) устанавливается,
 если маршрут содержит хотя бы один параметрический сегмент. Остальные биты

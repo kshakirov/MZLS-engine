@@ -1,7 +1,7 @@
 # Binary Router / Бинарный маршрутизатор
 
 Status: **Experimental**  
-Last reviewed: `2026-11-24`, branch `issue-router`
+Last reviewed: `2026-12-03`, branch `issue-router`
 
 [English](#english) · [Русский](#русский)
 
@@ -23,11 +23,12 @@ Current record layout:
 
 | Relative range | Size | Meaning |
 |---|---:|---|
-| `[0, 2)` | 2 | record size, currently written big-endian |
+| `[0, 2)` | 2 | record size, big-endian |
 | `[2, 3)` | 1 | segment count |
-| `[3, 12)` | 9 | reserved header bytes |
+| `[3, 4)` | 1 | flags; bit 0 is `HAS_PARAMETER` |
+| `[4, 12)` | 8 | reserved header bytes |
 | `[12 + 5i, 13 + 5i)` | 1 | segment mask |
-| `[13 + 5i, 17 + 5i)` | 4 | segment hash storage |
+| `[13 + 5i, 17 + 5i)` | 4 | 32-bit segment hash, big-endian |
 
 The complete record size is:
 
@@ -36,8 +37,10 @@ The complete record size is:
 ```
 
 A literal mask is `0xFF`, which Java sign-extends to `-1`; a parameter mask is
-`0x00`. The current hash function computes FNV-1a and retains its low 16 bits,
-although the value is stored in a four-byte field.
+`0x00`. The current hash function stores the complete 32-bit FNV-1a result.
+All multi-byte tape fields use big-endian byte order. The tape is currently an
+internal runtime representation rather than a persistent or interchange
+format.
 
 ### Candidate matching
 
@@ -102,11 +105,12 @@ parameter marker records or skips the corresponding range.
 
 | Относительный полуинтервал | Размер | Значение |
 |---|---:|---|
-| `[0, 2)` | 2 | размер записи, сейчас big-endian |
+| `[0, 2)` | 2 | размер записи, big-endian |
 | `[2, 3)` | 1 | количество сегментов |
-| `[3, 12)` | 9 | зарезервированные байты заголовка |
+| `[3, 4)` | 1 | флаги; бит 0 — `HAS_PARAMETER` |
+| `[4, 12)` | 8 | зарезервированные байты заголовка |
 | `[12 + 5i, 13 + 5i)` | 1 | маска сегмента |
-| `[13 + 5i, 17 + 5i)` | 4 | поле хэша сегмента |
+| `[13 + 5i, 17 + 5i)` | 4 | 32-битный хэш сегмента, big-endian |
 
 Полный размер записи:
 
@@ -115,8 +119,10 @@ parameter marker records or skips the corresponding range.
 ```
 
 Маска литерала `0xFF` при знаковом расширении Java становится `-1`; маска
-параметра равна `0x00`. Текущая хэш-функция вычисляет FNV-1a и оставляет младшие
-16 бит, хотя значение хранится в четырёхбайтовом поле.
+параметра равна `0x00`. Текущая хэш-функция сохраняет полный 32-битный результат
+FNV-1a. Все многобайтовые поля ленты используют порядок байтов big-endian.
+Лента пока является внутренним представлением времени исполнения, а не
+форматом хранения или обмена.
 
 ### Поиск кандидатов
 

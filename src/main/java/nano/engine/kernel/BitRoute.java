@@ -91,8 +91,8 @@ public class BitRoute {
        	while (nextRecordOffset < compiledTape.length  && moreRecords) {
 	    boolean bingo = true;
 
-	    //	    int rs = readRecordSize(compiledTape[nextRecordOffset], compiledTape[nextRecordOffset + 1]);
-	    int rs = (int) compiledTape[nextRecordOffset + 1];
+	    int rs = readRecordSize(compiledTape[nextRecordOffset], compiledTape[nextRecordOffset + 1]);
+	    //int rs = (int) compiledTape[nextRecordOffset + 1];
 	    if(rs > 0){
 		//System.out.printf("The record size is %d\n", rs);
 
@@ -140,7 +140,6 @@ public class BitRoute {
 
     public void encode(byte[] url){
 	code(url, encodeTape);
-	System.out.println("");
 	encodeSymbols(url);
 	
     }
@@ -157,7 +156,6 @@ public class BitRoute {
 		   
 
 		    //write toe byte arraay
-		    // System.out.println("Here");
 		    break;
 		}
 		case State.FillingSegment:{
@@ -169,9 +167,7 @@ public class BitRoute {
 		    var mask =(byte) 0xFFFF;
 		    var hash_offset = mask_offset + 1;
 		    writeIntToByteArray(hash,hash_offset,tape);
-		    //    System.out.printf("sc = %d, mask_offset=%d, hash %d, hash_offset = %d\n", segmentCount,mask_offset, hash, hash_offset);
 		    tape[mask_offset] = mask;
-		    
 		    state = State.SegmentStart;
 		    segmentCount += 1;
 		    tape[nextFreeOffset + 2]=segmentCount;
@@ -275,13 +271,12 @@ public class BitRoute {
 
 	    
 	}
-	short recordSize  = (short) (recordHeaderEnd + segmentCount * 5);
+	int recordSize  = (int) (recordHeaderEnd + segmentCount * 5);
 
 	tape[nextFreeOffset] = (byte) (recordSize >> 8);
 	tape[nextFreeOffset + 1] = (byte) recordSize;
 	nextFreeOffset += recordSize;
 	this.usedTapeSpace  += recordSize;
-	System.out.printf("record size = %d, usedSpace = %d\n", recordSize,this.usedTapeSpace);
 	this.state = State.SegmentStart;
 	
 	
@@ -304,9 +299,10 @@ public class BitRoute {
     }
 
     private static int readRecordSize(byte left, byte right){
-	int rs = (byte) left >> 8;
-	rs |= right;
-	return rs;
+	int rs =  Byte.toUnsignedInt(right);
+	int ls = Byte.toUnsignedInt(left);
+	ls = rs  + ls * 256;
+	return ls;
     }
 
     private  int  readIntFromByteArray(byte[] tape, int offset){
@@ -392,22 +388,24 @@ public class BitRoute {
 	//checking for 32
 	long decider = 0L;
 	for (int index : recordIndices){
-	    if(isRecordParametrized(tape, index)){
-		var candidate = 1L << index;
-		decider |= candidate;
+	    if( index > -1 && index < 32){
+		if(isRecordParametrized(tape, index)){
+		    var candidate = 1L << index;
+		    decider |= candidate;
 
-	    }else{
-		var candidate = (1L << index) << 32;
-		decider |= candidate;
-	    }
+		}else{
+		    var candidate = (1L << index) << 32;
+		    decider |= candidate;
+		}
 	    
+	    }
 	}
 	return decider;
     }
 
     
-
-    public static int getHandler(byte[] tape, int[] alternatives){
+    //experiment
+    public static long getHandler(byte[] tape, int[] alternatives){
 	var candidates =  categorizeRecordsByParameter(tape, alternatives);
 	long staticCandidates = candidates >>> 32;
 	long parameterCandidates = candidates & 0xFFFFFFFFL;
@@ -416,7 +414,7 @@ public class BitRoute {
 	    : parameterCandidates;
 	
 	
-	return 0;
+	return result;
     }
     
 }

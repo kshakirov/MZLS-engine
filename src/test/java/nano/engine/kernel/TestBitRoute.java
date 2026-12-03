@@ -58,29 +58,29 @@ public class TestBitRoute {
 
 	bitRouterDecoder.decode("/user/1/help/me".getBytes(),tape);
 	int[]indices =  bitRouterDecoder.getMatchedRecordIndices();
-	for (int i : indices){
-	    if(i > -1){
-		System.out.println(i);
-	    }
+	assert(indices[0] > -1);
+	for(int i=1;i< indices.length - 2;i++){
+	    assert(indices[i]==-1);
 	}
-
 	assert(bitRouterDecoder.getMatches().length == 5);
 	assert(bitRouterDecoder.getMatches()[0] == 0);
 	assert(bitRouterDecoder.getMatches()[1] == -1);
 
 	bitRouterDecoder.decode("/user/constant/must/be".getBytes(), tape);
 	indices =  bitRouterDecoder.getMatchedRecordIndices();
-	for (int i : indices){
-	    if(i > -1){
-		System.out.println(i);
-		
-		if(BitRoute.isRecordParametrized(tape, i)){
-		    System.out.println("Has parameter " + i);
-		}
-	    }
+	int failed = 0;
+	for(int i :indices){
+	    if(i == -1)
+		failed++;
 	}
-
-	//System.out.println(bitRouterDecoder.getMatchedRecordIndices().length);
+	assert(failed==3);
+	assert(indices[3]> -1);
+	assert(indices[4]> -1);
 	assert(bitRouterDecoder.getMatches().length == 5);
+	long decider = BitRoute.getHandler(tape, indices);
+	long bits = Long.bitCount(decider);
+	System.out.println(bits);
+	assert(bits==1);
+	
     }
 }
