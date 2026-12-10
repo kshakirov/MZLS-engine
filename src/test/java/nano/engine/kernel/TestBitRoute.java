@@ -81,6 +81,13 @@ public class TestBitRoute {
 	long bits = Long.bitCount(decider);
 	System.out.println(bits);
 	assert(bits==1);
-	
+	byte[] facts = new byte[64];
+	long active = 7 + 16;
+	facts[0] = (byte)128 + 4;
+	facts[1] = (byte) 128 + 8;
+	facts[2] = (byte) 32;
+	facts[4] = (byte) 16;
+	var winner = PostBitwiseMachine.decide(active, facts);
+	System.out.println(winner);
     }
 }
