@@ -39,6 +39,8 @@ public class WirthHttpParser{
     private int content_length;
     private final int FIXED_CONTENT_LENGTH=14;
     private final int  CHUNK_CONTENT_LENGTH= 17;
+    private int uriStart;
+    private int uriLength;
     public WirthHttpParser (){
 	this.status = STATUS.REQ_METHOD;
 	this.bodyType = BodyType.NONE;
@@ -59,10 +61,12 @@ public class WirthHttpParser{
 	    switch(payload)  {
 	    case 0x20: {
 		status = STATUS.REQ_URI;
+		
 		break;
 	    }
 	    default: {
 		//		    offsets[1] = i;
+		this.uriStart++;
 		break;
 	    }
 	    }
@@ -73,11 +77,12 @@ public class WirthHttpParser{
 	    switch(payload){
 	    case 0x20 :{
 		status = STATUS.REQ_VERSION;
+		this.uriStart++;
 		break;
 
 	    }
 	    default: {
-
+		this.uriLength++;
 		break;
 
 	    }
@@ -239,6 +244,13 @@ public class WirthHttpParser{
     }
     public BodyType getBodyType(){
 	return this.bodyType;
+    }
+
+    public int getUriStart(){
+	return this.uriStart;
+    }
+    public int getUriLength(){
+	return this.uriLength;
     }
    
 }
