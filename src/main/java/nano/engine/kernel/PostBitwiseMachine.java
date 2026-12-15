@@ -10,7 +10,7 @@ public class PostBitwiseMachine {
 	    var valid = (((facts[i] & 0x80))) == 0x80 ? 1L : 0L ;
 	    mask |= valid << i;
 	}
-	System.out.printf("mask valid = %d, indices  = %d \n",mask, indices);
+
 	a |= indices & mask;
 	byte bMask = 32;
 	for (int m=0;m < 6;m++){

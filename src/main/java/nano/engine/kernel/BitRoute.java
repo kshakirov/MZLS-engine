@@ -416,5 +416,34 @@ public class BitRoute {
 	
 	return result;
     }
+
+    public static byte[] prepareFacts(byte[] tape){
+	byte[] facts = new byte[64] ;
+	boolean moreRecords= true;
+	int nextRecordOffset = 0;
+	int index =0;
+	while (nextRecordOffset < tape.length  && moreRecords) {
+
+	    int recordSize = readRecordSize(tape[nextRecordOffset],tape[nextRecordOffset + 1] );
+	    facts[index] = (byte) 128;
+	    var segments_count = tape[nextRecordOffset + 2];
+	    var weight=0;
+	    var power_of_two = 0;
+	    var start = segments_count -1;
+	    for(int i= start ;i >=0; i--){
+		if(tape[nextRecordOffset + 12 + 5*i  ] == 0){
+		    weight  |= 1 << power_of_two;
+
+		}
+		power_of_two += 1;
+	    }
+	    facts[index] += weight;
+
+	    
+	    nextRecordOffset += recordSize;
+	    index += 1;
+	}
+	return facts;
+    }
     
 }

@@ -89,5 +89,15 @@ public class TestBitRoute {
 	facts[4] = (byte) 16;
 	var winner = PostBitwiseMachine.decide(active, facts);
 	System.out.println(winner);
+	var n_facts = BitRoute.prepareFacts(tape);
+	assert(n_facts[0]== (byte) 132);
+	assert(n_facts[1]== (byte) 128);
+	assert(n_facts[2]== (byte) 129);
+	assert(n_facts[3]== (byte) 132);
+	assert(n_facts[4]== (byte) 128);
+	winner = PostBitwiseMachine.decide(decider, n_facts);
+	System.out.println(winner);
+    
+	
     }
 }
