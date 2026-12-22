@@ -45,12 +45,20 @@ public class HttpRequestParser {
 	headerStatus = STATUS.REQ_METHOD;
 	phase = Phase.HEADER;
 	
+	
     };
 
     public long getCotentLength(){
 	return this.contentLength;
     };
+     public int getUriStart(){
+	return this.wirthHttpParser.getUriStart();
+    }
 
+     public int getUriLength(){
+	 return this.wirthHttpParser.getUriLength();
+     }
+    
 
     public ParserState  parse(byte[] fragment){
 	//somewhere to accumulate the whole body

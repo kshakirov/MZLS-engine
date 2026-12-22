@@ -80,6 +80,24 @@ public class TestHttpRequestParser{
 	var wholeResult = wholeParser.parse(payload);
 	assert(wholeResult == ParserState.HEADER_FINISHED_STATUS);
 	wholeResult = wholeParser.parse(payload);
+
+	int uriStart = wholeParser.getUriStart();
+	int uriLength = wholeParser.getUriLength();
+	byte uri[] = new byte[uriLength];
+	for (int i = 0; i<uriLength;i++){
+	    uri[i] = payload[uriStart + i];
+	}
+	var routes = new BitRoute(true, null);
+	routes.encode("/api/{version}/data".getBytes());
+	routes.encode("/api/v1/data".getBytes());
+	var tape = routes.getEncodeTape();
+	var decoder = new BitRoute(false, routes.getCompiledSymbosl());
+	decoder.decode(uri, tape);
+	long active = 0L;
+	for (int index : decoder.getMatchedRecordIndices()) {
+	    if (index >= 0) active |= 1L << index;
+	}
+	assert(PostBitwiseMachine.decide(active, BitRoute.prepareFacts(tape)) == 2L);
 	
 	var wholeArena = wholeParser.getArena();
 	var wholeArenaPtr = wholeParser.getArenaPtr();
@@ -121,7 +139,7 @@ public class TestHttpRequestParser{
 	var chunkParser = new HttpRequestParser();
 
 	var chunkParserState = chunkParser.parse(chunk1);
-	System.out.println(chunkParserState);
+	//System.out.println(chunkParserState);
 	chunkParserState = chunkParser.parse(chunk1);
 	
 	assert(chunkParserState == ParserState.NEEDS_MORE_DATA); 
