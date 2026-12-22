@@ -55,6 +55,7 @@ public class TestSocketServer {
     }
     class MyConnectionHandler implements Runnable{
 	private int buffSize;
+	private int handlerId;
 	private SocketChannel channel;
 	private HttpRequestParser httpRequestParser;
 	public MyConnectionHandler(SocketChannel channel, int buffSize){
@@ -80,6 +81,7 @@ public class TestSocketServer {
 		    outputStream.writeBytes(bytes);
 		    inBuf.clear();
 		    ParserState parserState = this.httpRequestParser.parse(bytes);
+
 		    if(parserState == ParserState.FINISH){
 			writeFully(http200);
 			channel.close();

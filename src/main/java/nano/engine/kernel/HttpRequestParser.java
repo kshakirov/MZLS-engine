@@ -13,13 +13,15 @@ public class HttpRequestParser {
     public enum Phase {
 	FINISHED,
 	HEADER,
-	BODY
+	BODY,
+	HEADER_FINISHED
 	
     }
     public enum ParserState {
 	START,
 	FINISH,
 	ERROR,
+	HEADER_FINISHED_STATUS,
 	NEEDS_MORE_DATA
 
     }
@@ -31,6 +33,7 @@ public class HttpRequestParser {
     private int contentLength;
     private WirthHttpParser.STATUS headerStatus;
     private HttpBodyParserAutomaton automaton;
+    private int headerFinishCursor;
     private Phase phase;
 
     
@@ -58,55 +61,62 @@ public class HttpRequestParser {
 		headerStatus = wirthHttpParser.parse(fragment[i]);
 		
 		if(headerStatus == STATUS.FINISHED){
+		    this.headerFinishCursor = i;
+		    this.phase = Phase.HEADER_FINISHED;
+		    return ParserState.HEADER_FINISHED_STATUS;
 
-		    break;
 		}else if(headerStatus== STATUS.ERROR){
 		    return ParserState.ERROR;
 		}
+		
 	    }
-	    if(headerStatus == STATUS.FINISHED){
-
-		if(wirthHttpParser.getBodyType()== BodyType.FIXED_CONTENT){
-		    contentLength = wirthHttpParser.getContentLength();
-		    automaton = new HttpBodyParserAutomaton(State.READ_FIXED_BODY,
-							    Event.FIXED_BODY_BYTE_ACCEPTED,
-							    contentLength,
-							    new byte[contentLength]);
-		    //making fragment pointer to increase to body start
-		    if(fragment.length - 1 > i){
-			i += 1;
-		    }else{
-			//do nothing it will return and next time get back with the new byt
-			phase = Phase.BODY;
-			return ParserState.NEEDS_MORE_DATA;
-		    }
-		    
-		    phase = Phase.BODY;
-		}else if(wirthHttpParser.getBodyType()== BodyType.CHUNK_CONTENT){
-		    automaton = new HttpBodyParserAutomaton(
-							    State.READ_CHUNK_SIZE,
-							    Event.NEED_MORE_DATA,
-							    0,
-							    new byte[1024]
-							    );
-		    if(fragment.length - 1 > i){
-			i += 1;
-		    }else{
-			//do nothing it will return and next time get back with the new byt
-			phase = Phase.BODY;
-			return ParserState.NEEDS_MORE_DATA;
-		    }
-		    
-		    phase = Phase.BODY;
-
-		}else{
-		    return ParserState.FINISH;
-		}
-	    }else{
-		return ParserState.NEEDS_MORE_DATA;
-	    }
-	    
+	
+	    return ParserState.NEEDS_MORE_DATA;
+		   
 	}
+	if(phase == Phase.HEADER_FINISHED &&   headerStatus == STATUS.FINISHED){
+	    i = headerFinishCursor;
+	    if(wirthHttpParser.getBodyType()== BodyType.FIXED_CONTENT){
+		contentLength = wirthHttpParser.getContentLength();
+		automaton = new HttpBodyParserAutomaton(State.READ_FIXED_BODY,
+							Event.FIXED_BODY_BYTE_ACCEPTED,
+							contentLength,
+							new byte[contentLength]);
+		//making fragment pointer to increase to body start
+		if(fragment.length - 1 > i){
+		    i += 1;
+		}else{
+		    //do nothing it will return and next time get back with the new byt
+		    phase = Phase.BODY;
+		    //return ParserState.NEEDS_MORE_DATA;
+		}
+		    
+		phase = Phase.BODY;
+	    }else if(wirthHttpParser.getBodyType()== BodyType.CHUNK_CONTENT){
+		automaton = new HttpBodyParserAutomaton(
+							State.READ_CHUNK_SIZE,
+							Event.NEED_MORE_DATA,
+							0,
+							new byte[1024]
+							);
+		if(fragment.length - 1 > i){
+		    i += 1;
+		}else{
+		    //do nothing it will return and next time get back with the new byt
+		    phase = Phase.BODY;
+		    //return ParserState.NEEDS_MORE_DATA;
+		}
+		    
+		phase = Phase.BODY;
+
+	    }else{
+		return ParserState.FINISH;
+	    }
+	}
+    
+	    
+    
+
 
 
 	if(phase == Phase.BODY){
@@ -148,4 +158,5 @@ public class HttpRequestParser {
     public int getArenaPtr(){
 	return this.arenaPtr;
     }
+
 }

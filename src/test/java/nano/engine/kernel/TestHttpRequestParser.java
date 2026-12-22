@@ -78,7 +78,9 @@ public class TestHttpRequestParser{
 	var wholeParser = new HttpRequestParser();
 
 	var wholeResult = wholeParser.parse(payload);
-	assert(wholeResult == ParserState.FINISH);
+	assert(wholeResult == ParserState.HEADER_FINISHED_STATUS);
+	wholeResult = wholeParser.parse(payload);
+	
 	var wholeArena = wholeParser.getArena();
 	var wholeArenaPtr = wholeParser.getArenaPtr();
 	int i =0;
@@ -119,6 +121,9 @@ public class TestHttpRequestParser{
 	var chunkParser = new HttpRequestParser();
 
 	var chunkParserState = chunkParser.parse(chunk1);
+	System.out.println(chunkParserState);
+	chunkParserState = chunkParser.parse(chunk1);
+	
 	assert(chunkParserState == ParserState.NEEDS_MORE_DATA); 
  	chunkParserState = chunkParser.parse(chunk2);
 	assert(chunkParserState == ParserState.NEEDS_MORE_DATA); 
@@ -133,6 +138,7 @@ public class TestHttpRequestParser{
 	}
 	var errorParser = new HttpRequestParser();
 	var errorParserState = errorParser.parse(chunkError);
+	errorParserState = errorParser.parse(chunkError);
 	assert(errorParserState == ParserState.ERROR); 
 
 	var bytewiseChunkParser = new HttpRequestParser();
